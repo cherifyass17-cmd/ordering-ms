@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gardening Store - Orders</title>
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --secondary: #4caf50;
+      --accent: #ff6f00;
+      --light: #f5f5f5;
+      --dark: #212121;
+      --gray: #bdbdbd;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: var(--light);
+      color: var(--dark);
+      line-height: 1.6;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 20px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .header-title {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: center;
+      flex-grow: 1;
+    }
+
+    .logout-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .logout-btn:hover {
+      background: #c82333;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-bottom: 1px solid var(--gray);
+    }
+
+    .card-content {
+      padding: 15px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--dark);
+    }
+
+    .price {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 10px 0;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .quantity-control input {
+      width: 60px;
+      padding: 6px;
+      border: 1px solid var(--gray);
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    .add-to-cart-btn {
+      width: 100%;
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .add-to-cart-btn:hover {
+      background: #388e3c;
+    }
+
+    #cart, #ordersList {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-top: 30px;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      margin-bottom: 15px;
+      color: var(--primary);
+      border-bottom: 2px solid var(--secondary);
+      padding-bottom: 5px;
+    }
+
+    #cartList, #orders {
+      list-style: none;
+      padding: 0;
+    }
+
+    .cart-item, .order-item {
+      background: #f9f9f9;
+      margin: 8px 0;
+      padding: 12px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-left: 4px solid var(--secondary);
+    }
+
+    .item-details {
+      flex-grow: 1;
+    }
+
+    .remove-btn {
+      background: #dc3545;
+      color: white;
+      border: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .remove-btn:hover {
+      background: #c82333;
+    }
+
+    #finishOrder {
+      width: 100%;
+      padding: 12px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-top: 15px;
+      transition: background 0.2s;
+    }
+
+    #finishOrder:hover {
+      background: #1b5e20;
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      }
+      .header-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-title">Gardening Store</div>
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </header>
+
+  <div class="grid" id="productsContainer"></div>
+
+  <div id="cart">
+    <h2>Cart</h2>
+    <ul id="cartList"></ul>
+    <button id="finishOrder" onclick="finishOrder()">Finish Order</button>
+  </div>
+
+  <div id="ordersList">
+    <h2>Your Previous Orders</h2>
+    <ul id="orders"></ul>
+  </div>
+
+  <script>
+    const ORDER_URL = 'http://localhost:3002';
+    const token = localStorage.getItem('jwtToken');
+
+    if (!token) {
+      window.location = 'login.html';
+    }
+
+    // Liste des produits avec des images réelles et prix en DT
+    const products = [
+      { id: 1, name: "Garden Shovel", price: 35.99, image: "https://images.unsplash.com/photo-1605460375648-278bcbd57a7c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" },
+      { id: 2, name: "Watering Can", price: 55.50, image: "https://images.unsplash.com/photo-1595033883395-2c3faea48c3f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" },
+      { id: 3, name: "Plant Pots (Set of 3)", price: 75.00, image: "https://images.unsplash.com/photo-1599058917217-4a4e7a3f3e3c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" },
+      { id: 4, name: "Pruning Shears", price: 45.75, image: "https://images.unsplash.com/photo-1589391886644-2b80eb4d8b58?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" },
+      { id: 5, name: "Garden Gloves", price: 25.99, image: "https://images.unsplash.com/photo-1599211860642-147b7b6c756c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" },
+      { id: 6, name: "Rake", price: 65.50, image: "https://images.unsplash.com/photo-1599103745750-ded3b5b8b58b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" },
+      { id: 7, name: "Garden Hose", price: 105.00, image: "https://images.unsplash.com/photo-1603031212791-15e0a5a75aa7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" },
+      { id: 8, name: "Seed Pack", price: 18.99, image: "https://images.unsplash.com/photo-1596003903356-517bf3f77b8f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80" }
+    ];
+
+    let cart = [];
+
+    function logout() {
+      localStorage.removeItem('jwtToken');
+      window.location = 'login.html';
+    }
+
+    function renderProducts() {
+      const container = document.getElementById('productsContainer');
+      container.innerHTML = '';
+      products.forEach(p => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <img src="${p.image}" alt="${p.name}">
+          <div class="card-content">
+            <h3>${p.name}</h3>
+            <div class="price">${p.price.toFixed(2)} DT</div>
+            <div class="quantity-control">
+              <input type="number" min="1" value="1" id="qty-${p.id}">
+              <button class="add-to-cart-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function addToCart(productId) {
+      const qtyInput = document.getElementById(`qty-${productId}`);
+      const qty = parseInt(qtyInput.value) || 1;
+      const product = products.find(p => p.id === productId);
+     
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.quantity += qty;
+      } else {
+        cart.push({ id: product.id, item: product.name, quantity: qty });
+      }
+      renderCart();
+    }
+
+    function renderCart() {
+      const list = document.getElementById('cartList');
+      list.innerHTML = '';
+      cart.forEach(c => {
+        const li = document.createElement('li');
+        li.className = 'cart-item';
+        li.innerHTML = `
+          <div class="item-details">${c.item} x${c.quantity}</div>
+          <button class="remove-btn" onclick="removeFromCart(${c.id})">Remove</button>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(item => item.id !== productId);
+      renderCart();
+    }
+
+    async function finishOrder() {
+      if (cart.length === 0) {
+        alert("Your cart is empty!");
+        return;
+      }
+
+      try {
+        const res = await fetch(`${ORDER_URL}/order`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ orders: cart })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          alert("✅ Order placed successfully!");
+          cart = [];
+          renderCart();
+          getOrders();
+        } else {
+          alert(data.error || "Failed to place order.");
+        }
+      } catch (err) {
+        alert("Network error. Please try again.");
+      }
+    }
+
+    async function getOrders() {
+      try {
+        const res = await fetch(`${ORDER_URL}/orders`, {
+          headers: {
+            'Authorization': 'Bearer ' + token
+          }
+        });
+
+        const data = await res.json();
+
+        const ordersList = document.getElementById('orders');
+        ordersList.innerHTML = '';
+
+        if (data.length === 0) {
+          ordersList.innerHTML = '<li style="color: gray;">No previous orders.</li>';
+        } else {
+          data.forEach(order => {
+            const li = document.createElement('li');
+            li.className = 'order-item';
+            li.textContent = `${order.item} x${order.quantity}`;
+            ordersList.appendChild(li);
+          });
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    // Initialisation
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProducts();
+      getOrders();
+    });
+  </script>
+
+</body>
+</html>
